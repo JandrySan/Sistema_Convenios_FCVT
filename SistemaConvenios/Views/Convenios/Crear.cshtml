@@ -1,0 +1,143 @@
+@model SistemaConvenios.Models.Convenio
+@using SistemaConvenios.Models
+
+@{
+    ViewData["Title"] = "Nuevo convenio";
+
+    var facultades = ViewBag.Facultades as IEnumerable<Facultad> ?? new List<Facultad>();
+    var carreras = ViewBag.Carreras as IEnumerable<Carrera> ?? new List<Carrera>();
+
+    var facultadesSeleccionadas = ViewBag.FacultadesSeleccionadas as List<int> ?? new List<int>();
+    var carrerasSeleccionadas = ViewBag.CarrerasSeleccionadas as List<int> ?? new List<int>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">+ Nuevo convenio</h4>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">← Volver</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Crear" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label asp-for="Numero" class="form-label"></label>
+                    <input asp-for="Numero" class="form-control" readonly style="background:#f0f0ee" />
+                    <span asp-validation-for="Numero" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="TipoConvenioId" class="form-label"></label>
+                    <select asp-for="TipoConvenioId" asp-items="ViewBag.TiposConvenio" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                    </select>
+                    <span asp-validation-for="TipoConvenioId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Ambito" class="form-label"></label>
+                    <select asp-for="Ambito" asp-items="ViewBag.Ambitos" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                    </select>
+                    <span asp-validation-for="Ambito" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Estado" class="form-label"></label>
+                    <select asp-for="Estado" asp-items="ViewBag.Estados" class="form-select"></select>
+                    <span asp-validation-for="Estado" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="EntidadId" class="form-label"></label>
+                    <select asp-for="EntidadId" asp-items="ViewBag.Entidades" class="form-select">
+                        <option value="">-- Seleccione entidad --</option>
+                    </select>
+                    <span asp-validation-for="EntidadId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Supervisor" class="form-label"></label>
+                    <input asp-for="Supervisor" class="form-control" placeholder="Nombre del responsable..." />
+                    <span asp-validation-for="Supervisor" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="Objeto" class="form-label"></label>
+                    <textarea asp-for="Objeto" class="form-control" rows="3" placeholder="Describe el objeto del convenio..."></textarea>
+                    <span asp-validation-for="Objeto" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="FechaInicio" class="form-label"></label>
+                    <input asp-for="FechaInicio" type="date" class="form-control" />
+                    <span asp-validation-for="FechaInicio" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="FechaVencimiento" class="form-label"></label>
+                    <input asp-for="FechaVencimiento" type="date" class="form-control" />
+                    <span asp-validation-for="FechaVencimiento" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="NumeroResolucion" class="form-label"></label>
+                    <input asp-for="NumeroResolucion" class="form-control" placeholder="Ej: R-CF-2026-015" />
+                    <span asp-validation-for="NumeroResolucion" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input asp-for="RenovacionAutomatica" class="form-check-input" />
+                        <label asp-for="RenovacionAutomatica" class="form-check-label">Renovación automática</label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Facultades beneficiarias</label>
+                    <select name="FacultadIds" multiple class="form-select" style="height:120px">
+                        @foreach (var f in facultades)
+                        {
+                            <option value="@f.Id" selected="@(facultadesSeleccionadas.Contains(f.Id) ? "selected" : null)">
+                                @f.Nombre @(string.IsNullOrWhiteSpace(f.Siglas) ? "" : $"({f.Siglas})")
+                            </option>
+                        }
+                    </select>
+                    <div class="form-text">Mantén Ctrl para seleccionar varias.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Carreras beneficiarias</label>
+                    <select name="CarreraIds" multiple class="form-select" style="height:120px">
+                        @foreach (var c in carreras)
+                        {
+                            <option value="@c.Id" selected="@(carrerasSeleccionadas.Contains(c.Id) ? "selected" : null)">
+                                @c.Nombre @(string.IsNullOrWhiteSpace(c.Siglas) ? "" : $"({c.Siglas})")
+                            </option>
+                        }
+                    </select>
+                    <div class="form-text">Mantén Ctrl para seleccionar varias.</div>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="Observaciones" class="form-label"></label>
+                    <textarea asp-for="Observaciones" class="form-control" rows="2" placeholder="Observaciones adicionales..."></textarea>
+                    <span asp-validation-for="Observaciones" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Guardar convenio</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
